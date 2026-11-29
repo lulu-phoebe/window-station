@@ -12,6 +12,7 @@
 #station-intro{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:clamp(24px,6vw,80px);border:0;border-radius:0;background:#222927;color:#f0e8d7;box-sizing:border-box;overflow:auto;box-shadow:none}
 #station-intro[open]{display:grid}
 #station-intro::backdrop{background:#222927}
+#station-intro[data-scene="prologue"]{background:radial-gradient(ellipse 66% 75% at 80% 0%,#303b68 0%,#22223a 41%,transparent 78%),#0b0c14}
 #station-intro .intro-copy{width:min(100%,40rem);margin:auto;padding:1rem 0;line-height:1.85}
 #station-intro .intro-theme{color:#d9bb8f;font-size:.85rem;letter-spacing:.17em;margin:0 0 .9rem}
 #station-intro h1{margin:0 0 1.5rem;font:400 clamp(2.4rem,7vw,4.8rem)/1.15 Georgia,"Songti SC","SimSun",serif;letter-spacing:.085em}
@@ -150,10 +151,10 @@
   </div>
   <div class="intro-copy" hidden>
     <p class="intro-theme">回响 · Echo｜记忆的回响</p>
-    <h1 id="intro-title">窗边小站</h1>
-    <p class="intro-body" id="intro-description">我把底片、磁带和那封没写完的信收在窗边。每件东西都留住了那天的一点痕迹，可一张照片还讲不完发生过什么。</p>
-    <p class="intro-body">先在书桌上找找那天的线索。想亲自回去看看，就翻开笔记本，顺着灰色庭园里的线索走回椅子旁。</p>
-    <form method="dialog"><button type="submit" autofocus>走到窗边 <span aria-hidden="true">→</span></button></form>
+    <h1 id="intro-title">序章 · 那天的约定</h1>
+    <p class="intro-body" id="intro-description">那天下雨前，我和朋友约好在庭园的椅子旁见。谁先离开，就留一枝玫瑰。后来我总想知道，那天的约定有没有被记得。</p>
+    <p class="intro-body">我把底片、磁带和一封旧信收在窗边。底片留住了雨前的光，磁带留住了窗外的声音，信纸留着干花的印子。循着这些回响走到庭园，也许就能找回那天没来得及说的话。</p>
+    <button type="button" id="intro-begin" autofocus>去庭园赴约 <span aria-hidden="true">→</span></button>
   </div>
 </dialog>
 <script id="station-intro-script">
@@ -245,12 +246,19 @@
     navigate('bloom');
   });
   scene.querySelector('#intro-skip').addEventListener('click',()=>enterDesk());
-  intro.dataset.scene='chair';
-  intro.setAttribute('aria-labelledby','intro-scene-title');
-  intro.setAttribute('aria-describedby','intro-scene-line');
-  scene.hidden=false;
+  const prologue=intro.querySelector('.intro-copy');
+  prologue.querySelector('#intro-begin').addEventListener('click',()=>{
+    prologue.hidden=true;
+    intro.dataset.scene='chair';
+    intro.setAttribute('aria-labelledby','intro-scene-title');
+    intro.setAttribute('aria-describedby','intro-scene-line');
+    scene.hidden=false;
+    scene.querySelector('#intro-skip').focus({preventScroll:true});
+    navigate('bare');
+  });
+  intro.dataset.scene='prologue';
+  prologue.hidden=false;
   intro.showModal();
-  navigate('bare');
 })();
 </script>
 <main>
