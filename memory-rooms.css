@@ -1,0 +1,41 @@
+body.tape-page,body.photo-echo{background:#19182b;color:#f2e8e5}
+body.tape-page{background:linear-gradient(135deg,#231b34d9,#18233bdf),url("./window-room.png") center/cover fixed}
+body.photo-echo::before{background:linear-gradient(165deg,#231d36c9,#202038f5 70%,#191829),url("./window-room.png") center 38%/cover no-repeat}
+body.tape-page main,body.photo-echo #album{background:linear-gradient(145deg,#332841,#22263e);border-color:#a798bc6b}
+body.tape-page #tape-model{background:radial-gradient(ellipse at 44% 40%,#8a7895,#38314d 64%,#26283d);border-color:#b5a0b8aa}
+body.tape-page #signal{background:#191c31;border-color:#9a8caf71}
+body.tape-page .instructions,body.tape-page #status{color:#e7d6e5}
+body.tape-page button,body.tape-page main>a,body.photo-echo header a{background:#342c49;color:#f7ebe6;border-color:#ae99bb80}
+body.photo-echo{--ink:#3b304a;--accent:#d699ae}
+body.photo-echo .worktop{background:radial-gradient(ellipse at 9% 10%,#f7ece4,transparent 63%),linear-gradient(133deg,#e1cfdd,#b4b3d0);border-color:#d9c8df;box-shadow:0 16px 42px #16101e76}
+body.photo-echo .camera-side>p:first-of-type{color:#53435e}
+body.photo-echo .print-side{background:linear-gradient(150deg,#66516f,#323653)}
+body.photo-echo .water-basin{background:#61597b;border-color:#b6aabf;box-shadow:inset 0 0 0 5px #b8a7ce5e,inset 0 5px 18px #25234190}
+body.photo-echo .water-surface{background:radial-gradient(ellipse at 18% 8%,#e7d3ed88,transparent 52%),radial-gradient(ellipse at 76% 95%,#435580,#8a78a2 72%)}
+body.photo-echo #shutter{background:linear-gradient(#ab708b,#72445e);box-shadow:0 3px 0 #4c2f49}
+body.photo-echo #hang-photo{background:#f1dfed;color:#443650;border-color:#c7b1ca}
+body.tape-page,body.photo-echo,body.photo-echo::before{background:radial-gradient(ellipse at 72% 13%,#303a65,transparent 55%),linear-gradient(142deg,#17192f,#2b2140)}
+body.tape-page main{background:linear-gradient(142deg,#352a4a,#23253d)}
+body.tape-page #tape-model{background:radial-gradient(ellipse at 44% 42%,#88749d,#433956 60%,#292b46)}
+body.tape-page .controls button,body.tape-page .controls #play{background:#44395c;color:#f7ebf2;border-color:#a895c296}
+body.tape-page input[type=range]{accent-color:#ad99d2}
+body.tape-page .page-music-toggle,body.photo-echo .page-music-toggle{background:#332d4ae6;border-color:#a894bc88}
+body.photo-echo .camera{background:repeating-linear-gradient(0deg,#fff0 0 3px,#3c305615 3px 4px),linear-gradient(#efe3df 0 34%,#8d7baa 34.5% 91%,#534763 92%)}
+body.photo-echo .lens{background:radial-gradient(ellipse at 38% 35%,#d7c7f4ac 0,#796cad 19%,#383b68 30%,#20243e 56%,#9d87b9 59%,#38314f 68%);box-shadow:0 0 0 2px #625475,0 5px 10px #2d253c9e,inset 0 0 0 3px #29213a}
+body.photo-echo .finder{background:linear-gradient(135deg,#dbccf0,#60577c 44%)}
+body.photo-echo .slot{background:#322b48}
+body.photo-echo .stripe{background:linear-gradient(90deg,#6a5a95 33%,#a594c0 33% 66%,#d8c4e4 66%)}
+body.photo-echo .floating-print{background:linear-gradient(145deg,#f0e1eb,#a99ac7);box-shadow:0 3px 9px #25203d7a}
+body.photo-echo dialog::backdrop{background:#221b39db}
+body.photo-echo .worktop { background: linear-gradient(128deg,#f0e7f3 4%,#b7c8e6 62%,#b2a6c4); }
+body.photo-echo .water-basin { background: linear-gradient(145deg,#2c3961,#665e77); border-color:#657ab2; box-shadow:inset 0 0 0 7px #8195c24d; }
+body.photo-echo .water-surface { background-color:#556a9d; }
+body.photo-echo #album { background:linear-gradient(130deg,#273653,#302a38); }
+body.photo-echo #album .empty { background:#293854; }
+body.photo-echo #album .empty::after { background:repeating-linear-gradient(135deg,#344b738f 0 4px,#877b9c80 5px 6px); }
+body.photo-echo #shutter { background:linear-gradient(155deg,#526ca8,#665575); }
+body.tape-page main { background:linear-gradient(132deg,#223552,#2e2839 76%); }
+body.tape-page #tape-model { background:radial-gradient(ellipse at 39% 35%,#607db4,transparent 67%),radial-gradient(ellipse at 74% 70%,#756982,transparent 67%),#273456; }
+body.tape-page #signal { background:#172644; }
+body.tape-page .controls #play { background:#485d9a; }
+body.tape-page input[type=range] { accent-color:#90aaf0; }

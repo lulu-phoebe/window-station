@@ -94,4 +94,3 @@ export function addNanjingWeather(apply) {
     else {controller?.abort();controller=undefined;clearTimeout(timer);last=undefined;apply(null);}
   });
 }
-

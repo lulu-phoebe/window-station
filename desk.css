@@ -148,3 +148,12 @@ header{flex-direction:column;align-items:flex-end;gap:8px}
 .room-image{animation:room-in 1.3s ease-out both}
 @keyframes room-in{from{opacity:0;transform:scale(1.012)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.room-image{animation:none}}
+/* 手机端：顶部控件与天气面板不再溢出 */
+@media (max-width:600px){
+  header{padding:8px!important;gap:6px!important;align-items:stretch!important}
+  .controls{max-width:100%;flex-wrap:wrap;justify-content:flex-end;gap:4px}
+  .controls select{max-width:104px}
+  .controls button,.controls summary{font-size:11px;padding:4px 8px;border-radius:14px}
+  #nanjing-data{width:auto;max-width:calc(100vw - 16px);padding:.38rem .55rem;font-size:.68rem;align-self:flex-end}
+  #nanjing-meta{font-size:.6rem;gap:.2rem .5rem}
+}

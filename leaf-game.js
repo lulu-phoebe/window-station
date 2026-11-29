@@ -8,7 +8,7 @@ const soundButton = document.querySelector('#sound');
 const message = document.querySelector('#message');
 const width = canvas.width, height = canvas.height;
 const floor = 390, halfBasket = 42, seconds = 30;
-const palette = ['#ebaa68', '#e7cc78', '#c8847d', '#a9ba87'];
+const palette = ['#ebaa68', '#e7cc78', '#c8847d', '#b6b7ee'];
 const notes = [261.63, 329.63, 392, 523.25];
 const keys = new Set();
 const held = new Map();
@@ -49,9 +49,9 @@ function spawn() {
 }
 
 const sky = ctx.createLinearGradient(0,0,0,height);
-sky.addColorStop(0,'#99c4cd');
-sky.addColorStop(.65,'#f6dfb4');
-sky.addColorStop(1,'#f1c699');
+sky.addColorStop(0,'#202e59');
+sky.addColorStop(.65,'#51436e');
+sky.addColorStop(1,'#8b637d');
 function drawLeaf(leaf) {
   ctx.save();
   ctx.translate(leaf.x,leaf.y);
@@ -77,7 +77,7 @@ function draw() {
   ctx.arc(502,87,38,0,Math.PI*2);
   ctx.fill();
   for (let i=0;i<3;i++) {
-    ctx.fillStyle = ['#a9bca4','#95aa84','#78976e'][i];
+    ctx.fillStyle = ['#60577e','#49466b','#353951'][i];
     ctx.beginPath();
     ctx.moveTo(0,height);
     for(let x=0;x<=width;x+=8) {

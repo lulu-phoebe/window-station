@@ -104,7 +104,12 @@ function stopCamera(){handCursor.hidden=true;cameraEpoch++;cameraRunning=false;c
 const links=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 function trackHand(now){if(!cameraRunning||!handModel)return;try{const v=$('#letterCameraVideo');if(v.currentTime!==lastVideo&&now-lastDetect>55){lastVideo=v.currentTime;lastDetect=now;const hand=handModel.detectForVideo(v,now).landmarks[0],result=gestures.update(hand,now,busy?'transition':mode),canvas=$('#letterCameraCanvas');canvas.width=640;canvas.height=480;const ctx=canvas.getContext('2d');updateHandCursor(hand,result);if(hand){ctx.strokeStyle='#e6f0e9';ctx.lineWidth=2;links.forEach(([a,b])=>{ctx.beginPath();ctx.moveTo(hand[a].x*640,hand[a].y*480);ctx.lineTo(hand[b].x*640,hand[b].y*480);ctx.stroke()});if(mode==='browse'&&!busy&&result.kind==='open'){const x=Math.max(0,Math.min(1,(result.x-.16)/.68));smoothedX=smoothedX===null?x:smoothedX*.2+x*.8;dispatchEvent(new CustomEvent('letter-ring-hand',{detail:{x:smoothedX,y:hand[9].y}}))}$('#letterCameraStatus').textContent=busy?'正在收好这份心意…':mode==='browse'?(result.armed?'张掌移动选择 · 合拢拆信':'先张开手掌，选择一封信'):mode==='reading'?(result.kind==='pinch'?'保持捏合 · 正在折信':'拇指与食指捏合 · 折好这封信'):mode==='folded'?(result.kind==='point'?'朝想去的方向甩动食指':'伸出食指，朝任意方向轻甩'):'心意正在去远方';if(!busy){if(result.action==='open')openLetter();if(result.action==='fold')foldLetter();if(result.action==='fly')flyLetter(result.dx,result.dy)}}else{$('#letterCameraStatus').textContent='将手掌放入画面';smoothedX=null}}}catch{stopCamera();notify('追踪中断，请重新开启手势。');return}cameraFrame=requestAnimationFrame(trackHand)}
 addEventListener('pagehide',()=>{stopCamera();clearTimeout(transitionTimer)});
-import('./envelope-ring.js').catch(console.warn);
+import('./envelope-ring.js').catch(error => {
+  const scene = document.getElementById('envelopeRow').closest('.letter-scene');
+  scene.classList.remove('ring-scene');
+  scene.classList.add('ring-unavailable');
+  console.warn('Envelope ring unavailable', error);
+});
   $$('[data-art]').forEach(e=>e.innerHTML=drawings[e.dataset.art]);newDeal();$('#welcome').hidden=true;$('#atelier').hidden=false;document.body.append($('#flowCamera'));$('#flowCamera').setAttribute('aria-label','开启或关闭手势摄像头');$('#flowAction').setAttribute('aria-label','拆信、折好或放飞');$('#draftButton').setAttribute('aria-label','换一组来信');
 
 })();
