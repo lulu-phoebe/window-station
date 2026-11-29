@@ -1,4 +1,4 @@
-import {addNanjingWeather} from './nanjing-weather.js?v=33';
+import {addNanjingWeather} from './nanjing-weather.js?v=34';
 
 const dialog = document.querySelector('#details');
 const held = dialog.querySelector('.held');
@@ -11,6 +11,7 @@ const weather = document.querySelector('#weather');
 const season = document.querySelector('#season');
 season.onchange=()=>viewer?.setSeason(season.value);
 const roomScroll = document.querySelector('#room-scroll');
+const loading=document.querySelector('#desk-loading');
 const hotspots = document.querySelector('#hotspots');
 const menu = document.querySelector('#item-menu');
 const status = document.querySelector('#status');
@@ -20,6 +21,7 @@ const framing = 1672 / 941;
 // Silhouettes traced over the approved room illustration, in percentages.
 const items = {
   mirror: ['桌面镜',null],
+  chairPrint: ['庭园椅子旧照',null],
   cassette: ['磁带', [[14.3,57.5],[14.9,54],[20.4,54],[20.9,54.8],[20.3,58.1],[19.4,59],[14.3,59]]],
   drink: ['马克杯',null],
   camera: ['拍立得相机', [[30.1,49],[30.6,47.8],[36.5,47.6],[37.5,48.8],[38,59.5],[37.1,60.8],[30.5,61.2],[29.9,59.4]]],
@@ -44,48 +46,23 @@ function geometry(polygon) {
   return {x,y,w,h,clip};
 }
 
-const story = document.querySelector('#book-story');
-let storyNavigation;
-function openStory() {
-  if (story.open) return;
-  menu.open = false;
-  story.showModal();
-  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    storyNavigation = setTimeout(() => {
-      if (story.open) location.assign(story.querySelector('a').href);
-    }, 1450);
-  }
-}
-story.addEventListener('close', () => {
-  clearTimeout(storyNavigation);
-  if (viewerActive) viewer.pick(undefined);
-});
-window.addEventListener('pageshow', event => {
-  if (event.persisted && story.open) story.close();
-});
-
-function openLetters() {
-  location.assign(new URL('./dear-u/?window=32', document.baseURI));
-}
-
-function openArcade() {
-  location.assign(new URL('./arcade.html?glow=36', document.baseURI));
-}
-
-function openPhotoRoom(id) {
-  location.assign(new URL('./photo-room.html?view=38'+(id==='photos'?'#album':''),document.baseURI));
-}
-
-const deskPlayPages = {cassette:'desk-tape.html?view=40',note:'desk-note.html',pencil:'desk-note.html'};
-function openDeskPlay(id) {
-  location.assign(new URL('./'+deskPlayPages[id],document.baseURI));
+const destinations = {
+  cassette:'desk-tape.html?view=46',note:'desk-note.html',pencil:'desk-note.html',
+  camera:'photo-room.html?view=40',photos:'photo-room.html?view=40#album',
+  computer:'arcade.html?glow=36',letter:'dear-u/?window=36',
+  chairPrint:'sensory-garden/',notebook:'sensory-garden/',rose:'rose-music/?bloom=1&ready=30',
+  vase:'rose-music/?bloom=1&ready=30',mirror:'bathroom-mirror.html?drops=22'
+};
+function enterItem(id) {
+  const target=destinations[id];
+  if(!target)return false;
+  status.textContent='正在打开'+items[id][0]+'…';
+  document.dispatchEvent(new CustomEvent('station-story-visit',{detail:target}));
+  location.assign(new URL('./'+target,document.baseURI));
+  return true;
 }
 function showItem(id) {
-  if (deskPlayPages[id]) return openDeskPlay(id);
-  if (id==='camera'||id==='photos') return openPhotoRoom(id);
-  if (id === 'computer') return openArcade();
-  if (id === 'letter') return openLetters();
-  if (id === 'notebook') return openStory();
+  if(enterItem(id))return;
   const item = items[id];
   if (!item?.[1]) return;
   const [label, polygon] = item;
@@ -116,7 +93,7 @@ dialog.addEventListener('click', event => { if (event.target === dialog) dialog.
 for (const [id,[label,polygon]] of Object.entries(items)) {
   const menuButton = document.createElement('button');
   menuButton.textContent = label;
-  menuButton.onclick = () => { menu.open = false; if (!viewerActive || !viewer.pick(id)) showItem(id); };
+  menuButton.onclick = () => { menu.open = false; if (enterItem(id)) return; if (!viewerActive || !viewer.pick(id)) showItem(id); };
   menu.querySelector('nav').append(menuButton);
   if (!polygon) {
     menuButton.dataset.modelOnly = '';
@@ -167,30 +144,14 @@ const guide = '移动或拖动鼠标转视角 · 指向小物看它浮起 · 按
 let selected;
 
 function onInspect(id) {
-  if (deskPlayPages[id]) return openDeskPlay(id);
-  if (id==='camera'||id==='photos') return openPhotoRoom(id);
-  if (id === 'computer') return openArcade();
-  if (id === 'letter') return openLetters();
-  if (id === 'notebook') return openStory();
-  if (id === 'rose') {
-    viewer?.setActive(false);
-    status.textContent = '正在打开粒子玫瑰…';
-    location.assign(new URL('./rose-music/?bloom=1&ready=30',document.baseURI));
-    return;
-  }
-  if (id === 'mirror') {
-    viewer?.setActive(false);
-    status.textContent = '正在打开浴室水雾页…';
-    location.assign(new URL('./bathroom-mirror.html?drops=22',document.baseURI));
-    return;
-  }
+  if (enterItem(id)) return;
   selected = id;
   inspection.hidden = !id;
   detailButton.hidden = id !== 'letter';
   if (id) inspection.querySelector('span').textContent = items[id][0];
 }
 function onHover(id) {
-  if (viewerActive && deskPlayPages[id]) {
+  if (viewerActive && ['cassette','note','pencil'].includes(id)) {
     status.textContent=id==='cassette'?'磁带 · 点击听声音':'便签 · 点击写字或画画';
     return;
   }
@@ -204,6 +165,10 @@ function onHover(id) {
   }
   if (viewerActive && id === 'letter') {
     status.textContent = '火漆信封 · 点击选信';
+    return;
+  }
+  if (viewerActive && id === 'chairPrint') {
+    status.textContent = '庭园椅子旧照 · 点击走进庭园';
     return;
   }
   if (viewerActive && id === 'notebook') {
@@ -229,6 +194,7 @@ weather.addEventListener('click',() => viewer?.setWind(weather.getAttribute('ari
 
 function showPicture(message) {
   show3D = false;
+  loading.hidden=true;
   viewerActive = false;
   menu.querySelectorAll('[data-model-only]').forEach(button=>button.hidden=true);
   viewer?.setActive(false);
@@ -244,10 +210,12 @@ function showPicture(message) {
 
 async function enterRoom() {
   show3D = true;
+  loading.hidden=false;
+  roomScroll.hidden=true;
   orbit.disabled = true;
   status.textContent = '正在载入 3D 房间…';
   try {
-    initializing ||= import('./viewer.js?v=21').then(({createViewer}) =>
+    initializing ||= import('./viewer.js?v=48').then(({createViewer}) =>
       createViewer(viewport,onInspect,onHover));
     viewer = await initializing;
     if (!show3D) return;
@@ -259,6 +227,9 @@ async function enterRoom() {
     season.disabled = false;
     viewer.setSeason(season.value);
     viewer.setLiveWeather(nanjingWeather);
+    await viewer.firstFrame;
+    if(!show3D)return;
+    loading.hidden=true;
     roomScroll.hidden = true;
     orbit.setAttribute('aria-pressed','false');
     orbit.textContent = '效果图';

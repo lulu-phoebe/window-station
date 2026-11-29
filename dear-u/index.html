@@ -1,7 +1,13 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#e4edf0"><title>Dear U · 把心意写成一封信</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pinyon+Script&amp;display=swap"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="night.css?v=32"><style>
 .desk-return{position:fixed;top:max(14px,env(safe-area-inset-top));left:max(14px,env(safe-area-inset-left));z-index:30;padding:.55rem .8rem;border:1px solid #e6c99266;border-radius:30px;background:#17171de8;color:#f6e4bf;font:13px system-ui,sans-serif;text-decoration:none}
 .desk-return:focus-visible{outline:2px solid #f6e4bf;outline-offset:4px}
-</style></head><body><a class="desk-return" href="../?letter=26">← 返回窗边</a>
+</style><link rel="stylesheet" href="../page-music.css?v=1"><script defer src="../page-music.js?v=1" data-track="letter"></script><style>
+  html,body { background:#080910; }
+  .wash { background:radial-gradient(ellipse 53% 69% at 83% -9%,#646aa154 0%,#53548332 39%,#49395717 64%,transparent 86%),#080910 !important; }
+  .letter-scene:not(.ring-scene) #envelopeRow { visibility:hidden; pointer-events:none; }
+  .letter-scene.ring-unavailable #envelopeRow:not([hidden]) { visibility:visible; pointer-events:auto; display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; }
+</style>
+</head><body><a class="desk-return" href="../?letter=26">← 返回窗边</a>
 <svg class="filters" aria-hidden="true"><filter id="paperNoise"><feTurbulence type="fractalNoise" baseFrequency=".65" numOctaves="3" stitchTiles="stitch"/></filter><filter id="clouds"><feTurbulence type="fractalNoise" baseFrequency=".012" numOctaves="4" seed="8"/><feGaussianBlur stdDeviation="8"/></filter></svg>
 <div class="wash"></div><div class="grain"></div>
 <header><a href="./" class="logo">Dear U<span>一纸心意</span></a><span class="top-note">A LETTER, JUST FOR YOU.</span><button id="draftButton" class="quiet">我的草稿 <span id="draftDot"></span></button></header>
@@ -12,4 +18,4 @@
 <aside id="customizer" class="customizer"><div class="option-heading"><span id="optionTitle">信封的颜色</span><small>MAKE IT YOURS</small></div><div id="envelopeOptions" class="swatches"></div><div id="paperOptions" class="paper-options" hidden></div><div id="artOptions" class="art-options" hidden><p>纸上的小风景</p><div id="artChoices"></div></div><div class="side-note">纸很轻，<br>有些心意却很重。<span>Take your time.</span></div></aside>
 <div class="stage-controls"><button id="back" class="quiet">← 上一步</button><span id="progressText">01 / 04</span><button id="next" class="ink-button">选信纸 <span>→</span></button></div></section></main>
 <footer><span>MADE FOR THE WORDS LEFT UNSAID.</span><span>慢一点，也没关系。 <i>✧</i></span></footer><div id="toast" role="status" aria-live="polite"></div>
-<dialog id="reader"><button id="closeReader" class="close-reader" aria-label="合上信纸">×</button><div id="readerPaper"></div><p class="reader-hint">愿这份心意，被你轻轻收好。</p></dialog><script src="app.js?v=32"></script><script type="module" src="night.js"></script></body></html>
+<dialog id="reader"><button id="closeReader" class="close-reader" aria-label="合上信纸">×</button><div id="readerPaper"></div><p class="reader-hint">愿这份心意，被你轻轻收好。</p></dialog><script src="app.js?v=33"></script><script type="module" src="night.js"></script></body></html>

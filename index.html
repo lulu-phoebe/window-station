@@ -5,19 +5,257 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="description" content="用鼠标探索窗边书桌，指向物件，看看它们轻轻浮起来。">
 <title>窗边小站</title>
-<link rel="stylesheet" href="desk.css?v=21">
-<script type="module" src="desk.js?v=42"></script>
+<link rel="stylesheet" href="desk.css?v=22">
+<script type="module" src="desk.js?v=51"></script>
   <link rel="prefetch" href="bathroom-mirror.html?drops=22" as="document">
+<link rel="stylesheet" href="./page-music.css?v=1"><script defer src="./page-music.js?v=1" data-track="desk"></script><style>
+#station-intro{position:fixed;inset:0;width:100%;max-width:none;height:100%;max-height:none;margin:0;padding:clamp(24px,6vw,80px);border:0;border-radius:0;background:#222927;color:#f0e8d7;box-sizing:border-box;overflow:auto;box-shadow:none}
+#station-intro[open]{display:grid}
+#station-intro::backdrop{background:#222927}
+#station-intro .intro-copy{width:min(100%,40rem);margin:auto;padding:1rem 0;line-height:1.85}
+#station-intro .intro-theme{color:#d9bb8f;font-size:.85rem;letter-spacing:.17em;margin:0 0 .9rem}
+#station-intro h1{margin:0 0 1.5rem;font:400 clamp(2.4rem,7vw,4.8rem)/1.15 Georgia,"Songti SC","SimSun",serif;letter-spacing:.085em}
+#station-intro .intro-body{max-width:35em;margin:0 0 .85rem;color:#eee5d6;font-size:clamp(.96rem,2vw,1.1rem)}
+#station-intro form{margin-top:clamp(1.3rem,4vw,2.3rem)}
+#station-intro button{border:1px solid #caa778;background:transparent;color:#f4e2c3;border-radius:6px;padding:.55rem 1.05rem;font:inherit;cursor:pointer}
+#station-intro button:hover,#station-intro button:focus-visible{background:#f1d8ac;color:#222927}
+#station-intro button:focus-visible{outline:2px solid #f1d8ac;outline-offset:4px}
+#station-intro[data-scene]{padding:0;background:#080e11}
+#station-intro .intro-scene{position:relative;height:100%;min-height:270px;overflow:hidden;background:linear-gradient(150deg,#182421,#080e11 70%)}
+#station-intro .intro-scene[hidden],#station-intro .intro-copy[hidden]{display:none}
+#station-intro .intro-scene iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+#station-intro .intro-scene-copy{position:absolute;z-index:1;inset:auto 0 0;display:flex;justify-content:space-between;align-items:end;gap:1rem;padding:clamp(22px,5vw,64px);background:linear-gradient(transparent,#080e11de);pointer-events:none}
+#station-intro .intro-scene-copy h1{margin:0;font-size:clamp(2rem,5vw,3.7rem);text-shadow:0 2px 12px #000}
+#station-intro .intro-actions{display:flex;align-items:center;gap:.65rem;flex-wrap:wrap;pointer-events:auto}
+#station-intro .intro-skip{border-color:transparent;color:#e4dac7}
+@media(max-width:580px){#station-intro .intro-scene-copy{display:grid;gap:.9rem}}
+#station-guide{position:relative;color:#f6e9d1}
+#station-guide summary{list-style:none;cursor:pointer;background:#252a25ed;padding:7px 10px;border-radius:16px;font-size:12px;white-space:nowrap}
+#station-guide summary::-webkit-details-marker{display:none}
+.station-guide-panel{position:absolute;z-index:15;right:0;top:calc(100% + 8px);width:min(22rem,calc(100vw - 30px));padding:12px 16px;box-sizing:border-box;background:#272c26f7;color:#f7eddc;border:1px solid #c9aa7080;border-radius:12px;font:13px/1.6 system-ui,sans-serif;box-shadow:0 12px 25px #1b170d55;max-height:min(65vh,480px);overflow:auto}
+.station-guide-panel p{margin:0 0 8px}.station-guide-panel ul{margin:0;padding-left:16px}.station-guide-panel li+li{margin-top:.4em}.station-guide-panel a{color:#f3d298;text-underline-offset:3px}
+#station-intro .intro-scene-copy p.intro-line{max-width:32em;margin:.8rem 0 0;color:#fff2d9;font-size:clamp(.91rem,2vw,1.05rem);text-shadow:0 2px 8px #000}
+#station-intro .intro-veil{position:absolute;inset:0;z-index:1;background:#080e11;opacity:0;pointer-events:none;transition:opacity .27s}
+#station-intro .intro-veil.on{opacity:1}
+#station-intro .intro-scene-copy{z-index:2}
+@media(max-width:700px){#station-guide{position:static}.station-guide-panel{right:8px}}
+@media(prefers-reduced-motion:reduce){#station-intro .intro-veil{transition:none}}
+#station-intro .intro-veil{transition:opacity .62s ease}
+#station-intro .intro-veil.on{opacity:1}
+#story-guide{position:fixed;z-index:14;left:50%;bottom:clamp(58px,8dvh,86px);transform:translateX(-50%);width:min(460px,calc(100vw - 40px));box-sizing:border-box;padding:12px 14px;border:1px solid #c1a1738c;border-radius:12px;background:#242a24ed;color:#f9e9cc;font:13px/1.45 system-ui,sans-serif;box-shadow:0 8px 22px #0003}
+#story-guide[hidden]{display:none}#story-prompt{margin:0 0 8px}#story-guide a,#story-guide button{margin-right:8px;color:#f8dfaf;font:inherit;background:none;border:0;padding:0;cursor:pointer;text-underline-offset:3px}#story-guide button{color:#d0c4ae;text-decoration:underline}
+@media(prefers-reduced-motion:reduce){#station-intro .intro-veil{transition:none}}
+#room-scroll .chair-memory-light{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 87% 71%,#73578176 0%,#71618e34 16%,transparent 39%),linear-gradient(129deg,transparent 54%,#7596c75c 62%,#ab8caf46 70%,transparent 78%);mix-blend-mode:soft-light;opacity:.76;mask-image:linear-gradient(transparent 19%,#000 41%,#000 71%,transparent 87%)}
+.chair-print{position:absolute;z-index:1;left:85.7%;top:67.9%;width:5.7%;height:8%;display:block;padding:.31% .31% .92%;border-radius:2px;background:linear-gradient(145deg,#f1e4cc,#d7c9ae);box-shadow:1px 4px 6px #26223145;transform:rotate(-13deg) skewX(4deg) scaleY(.85);transition:filter .2s,box-shadow .2s;outline-offset:4px}
+.chair-print-image{display:block;width:100%;height:100%;background:#3c405d url("chair-memory-print.jpg") center 44%/168% auto no-repeat;filter:saturate(.61) sepia(.1) brightness(.91)}
+.chair-print:hover,.chair-print:focus-visible{filter:brightness(1.12);box-shadow:1px 5px 11px #30283870}
+.chair-print:focus-visible{outline:2px solid #fff1d3}
+.chair-print-caption{position:absolute;bottom:calc(100% + 8px);left:50%;transform:translateX(-50%);white-space:nowrap;background:#292a2fec;color:#fff1dc;border-radius:12px;padding:4px 8px;font:12px system-ui;opacity:0;pointer-events:none}
+.chair-print:hover .chair-print-caption,.chair-print:focus-visible .chair-print-caption{opacity:1}
+.dried-rose-petal{position:absolute;z-index:1;left:84.15%;top:73.1%;width:.94%;height:1.05%;background:radial-gradient(ellipse at 32% 17%,#b26c72,#723a50 65%,#593344);border-radius:55% 35% 64% 22%;transform:rotate(-28deg) scaleY(.67);box-shadow:1px 2px 3px #36272a58;pointer-events:none}
+.dried-rose-petal.small{left:84.9%;top:73.9%;width:.62%;height:.74%;transform:rotate(34deg) scaleY(.71);opacity:.87}
+
+#desk-loading{position:absolute;inset:0;z-index:12;display:grid;place-items:center;text-align:center;background:radial-gradient(ellipse at 54% 56%,#62526f70,transparent 49%),linear-gradient(132deg,transparent 39%,#eacc9c2b 48%,#a29ac93e 54%,transparent 64%),#1b2227;color:#f4e6d2}
+#desk-loading p{margin:0 0 .7em;font:400 clamp(1.5rem,5vw,2.3rem)/1.3 Georgia,"SimSun",serif;letter-spacing:.18em}#desk-loading span{font-size:13px;color:#decbb9}
+#story-clue{margin:0 0 7px;color:#f6d9a2}#story-clue:empty{display:none}#station-intro .desk-transfer-note{position:absolute;z-index:3;inset:0;display:grid;place-items:center;margin:0;padding:24px;text-align:center;color:#e5d2af;font:clamp(1rem,3vw,1.3rem)/1.7 "Songti SC","SimSun",serif;letter-spacing:.13em;opacity:0;pointer-events:none;transition:opacity .55s}
+#station-intro[data-leaving] .intro-scene-copy{opacity:0;pointer-events:none;transition:opacity .45s}
+#station-intro[data-leaving] .desk-transfer-note{opacity:1}
+#station-intro[data-leaving] .intro-veil{background:radial-gradient(ellipse at 55% 64%,#373143 0,#191b23 52%,#0a1116 86%)}
+#station-intro[data-dissolve]{opacity:0;transition:opacity .7s ease}
+#station-intro[data-dissolve]::backdrop{background:transparent}
+#story-return{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;box-sizing:border-box;padding:clamp(24px,7vw,84px);color:#f2e6d0;background:radial-gradient(ellipse at 18% 0,#393e43,transparent 65%),#222927;overflow:auto}
+#story-return[open]{display:grid;place-items:center}
+#story-return::backdrop{background:#222927}
+#story-return article{width:min(100%,38rem);line-height:1.7}
+#story-return h2{font:400 clamp(1.65rem,4vw,2.65rem)/1.35 Georgia,"Songti SC","SimSun",serif;letter-spacing:.08em;margin:.5rem 0 1rem;color:#f2e6d0}
+#story-return p{margin:0 0 .7rem}
+#story-return .return-chapter,#story-return .return-next{color:#d8ba8b}
+#story-return .return-chapter{font-size:.85rem;letter-spacing:.14em}
+#story-return button{margin-top:1rem;border:1px solid #caa778;background:transparent;color:#f4e2c3;border-radius:6px;padding:.55rem 1rem;font:inherit;cursor:pointer}
+#story-return button:hover,#story-return button:focus-visible{background:#f1d8ac;color:#222927}
+@media(prefers-reduced-motion:reduce){#station-intro[data-dissolve],#station-intro[data-leaving] .desk-transfer-note,#station-intro[data-leaving] .intro-scene-copy{transition:none}}
+#station-intro[data-leaving] .intro-veil{background:radial-gradient(ellipse at 55% 64%,#373143a0 0,#191b23cc 62%,#0a1116e8 97%)}
+#story-return{padding:24px;background:#222927;text-align:center;cursor:pointer}
+#story-return::backdrop{background:#222927}
+#story-return article{width:min(88vw,39rem);color:#efdfbf}
+#story-return #return-line{font:400 clamp(1.12rem,3.4vw,1.85rem)/1.8 "Songti SC","SimSun",Georgia,serif;letter-spacing:.075em;margin:0;text-shadow:0 2px 8px #10121ab8}
+#story-return button{margin-top:1.35rem;padding:.4rem .65rem;font:12px/1.3 system-ui,sans-serif;letter-spacing:.12em;border-color:transparent;background:none;color:#e9d4a9}
+#story-return button:hover,#story-return button:focus-visible{background:#ffffff18;color:#fff0d2}
+#story-return .return-chapter,#story-return #return-title,#story-return #return-next{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:no-preference){#story-return[open] article{animation:return-copy-in .42s ease-out both}@keyframes return-copy-in{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
+#station-intro .intro-veil{background:#090f13}
+#station-intro[data-pending="bloom"] .intro-scene-copy{visibility:hidden}
+#station-intro[data-leaving] .intro-veil{background:#090f13}
+#station-intro[data-leaving] .desk-transfer-note{opacity:0}
+#station-intro[data-desk-story],#station-intro[data-desk-story] .intro-scene{background:#222927}
+#station-intro[data-desk-story] .intro-scene iframe{visibility:hidden}
+#station-intro[data-desk-story] .intro-veil{opacity:0}
+#station-intro[data-desk-story] .desk-transfer-note{opacity:1}
+#station-intro[data-desk-story]::backdrop,#story-return::backdrop{background:#222927}
+#station-intro[data-desk-story][data-dissolve]::backdrop{background:transparent;transition:background .7s ease}
+#station-intro .desk-transfer-note,#story-return #return-line{font:400 clamp(1.12rem,3.4vw,1.85rem)/1.8 "Songti SC","SimSun",Georgia,serif;letter-spacing:.075em;color:#efdfbf;text-shadow:0 2px 8px #10121ab8}
+:root{--chair-story-bg:radial-gradient(ellipse at 72% 18%,#263c72 0%,transparent 52%),radial-gradient(ellipse at 17% 90%,#292044 0%,transparent 52%),linear-gradient(132deg,#0b101d 13%,#161d38 59%,#231c36 100%)}
+#story-return,#station-intro[data-desk-story],#station-intro[data-desk-story] .intro-scene{background:var(--chair-story-bg)}
+#station-intro[data-desk-story] .intro-scene{background:transparent}
+#station-intro[data-pending="bloom"] .intro-veil{background:#050811}
+#station-intro[data-pending="bloom"] .intro-veil::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 49% 50%,#edf2ff 0 1px,#afc3fa9c 2px,transparent 5px),radial-gradient(circle at 45% 55%,#9dbaf48c 0 1px,transparent 3px),radial-gradient(circle at 54% 45%,#d1b0e2a0 0 1px,transparent 3px),radial-gradient(ellipse at 50% 50%,#7d8edb39,transparent 19%);animation:chair-night-glint 1.55s ease-in-out infinite}
+@keyframes chair-night-glint{0%{opacity:0;transform:translate(-12px,9px)}40%{opacity:.85}100%{opacity:0;transform:translate(13px,-11px)}}
+@media(prefers-reduced-motion:reduce){#station-intro[data-pending="bloom"] .intro-veil::after{animation:none;opacity:.3}}
+.echo-air{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:1}
+#station-intro .intro-scene>.echo-air{visibility:hidden}
+#station-intro[data-pending] .intro-scene>.echo-air,#station-intro[data-desk-story] .intro-scene>.echo-air{visibility:visible}
+#story-return article{position:relative;z-index:2}
+.echo-air i{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);border-radius:50%;background:var(--tone);box-shadow:0 0 6px var(--tone);opacity:.35;animation:echo-air-drift var(--duration) ease-in-out var(--delay) infinite}
+#station-intro[data-pending="bloom"] .intro-veil::after{display:none}
+@keyframes echo-air-drift{0%,100%{opacity:.15;transform:translate3d(0,9px,0)}42%{opacity:.62}70%{transform:translate3d(var(--drift),-14px,0)}}
+@media(prefers-reduced-motion:reduce){.echo-air i{animation:none;opacity:.34}}
+#room-scroll::after,#viewport::after{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;background:radial-gradient(ellipse at 0 0,#fff9ee79,transparent 28%),radial-gradient(ellipse at 100% 0,#fff9ee68,transparent 28%),radial-gradient(ellipse at 0 100%,#fff9ee63,transparent 29%),radial-gradient(ellipse at 100% 100%,#fff9ee74,transparent 30%);mix-blend-mode:screen}
+#story-guide,#station-guide summary,.station-guide-panel{background:#282538ef;border-color:#b39abd85;color:#f6e9e6}
+#story-guide a,.station-guide-panel a,#story-clue{color:#f0cee9}
+#story-guide button{color:#d6c5da}
+#story-return,#story-return::backdrop,#station-intro[data-desk-story],#station-intro[data-desk-story] .intro-scene,#station-intro[data-pending] .intro-veil,#station-intro[data-leaving] .intro-veil{background:#000}
+#station-intro[data-desk-story]::backdrop{background:#000}
+#station-intro[data-desk-story][data-dissolve]::backdrop{background:transparent}
+#story-return #return-line,#station-intro .desk-transfer-note{font-size:clamp(.94rem,2.1vw,1.32rem);line-height:1.85;letter-spacing:.06em}
+#story-return article{width:min(88vw,34rem)}
+#story-return .echo-air,#station-intro[data-desk-story] .echo-air{opacity:.65}
+:root{--memory-light:radial-gradient(ellipse at 78% 24%,#202e56 0%,transparent 61%),radial-gradient(ellipse at 19% 92%,#281b41 0%,transparent 67%),#080a15;--memory-light-beam:radial-gradient(ellipse at 82% 18%,#6d9bf136 0%,#5177c623 23%,#435ca50f 40%,transparent 66%),radial-gradient(ellipse at 24% 73%,#8563bf30 0%,#694e9b1a 26%,transparent 70%)}
+#story-return,#station-intro[data-desk-story],#station-intro[data-desk-story] .intro-scene{background:var(--memory-light-beam),var(--memory-light)}
+#station-intro[data-desk-story] .intro-scene{background:transparent}
+#story-return::backdrop,#station-intro[data-desk-story]::backdrop{background:#04050b}
+#station-intro[data-desk-story][data-dissolve]::backdrop{background:transparent}
+#room-scroll::after,#viewport::after{background:radial-gradient(ellipse at 0 0,#fff9ee99,transparent 30%),radial-gradient(ellipse at 100% 0,#fff9ee8a,transparent 30%),radial-gradient(ellipse at 0 100%,#fff9ee83,transparent 31%),radial-gradient(ellipse at 100% 100%,#fff9ee94,transparent 32%)}
+#station-intro .desk-transfer-back{position:absolute;inset:0;z-index:2;pointer-events:none;opacity:0;background:var(--memory-light-beam),var(--memory-light);transition:opacity .68s ease}
+#station-intro[data-leaving] .desk-transfer-back{opacity:1}
+#station-intro[data-leaving] .desk-transfer-note{opacity:1;transition-delay:.22s}
+#station-intro[data-leaving][data-dissolve]::backdrop{background:transparent}
+@media(prefers-reduced-motion:reduce){#station-intro .desk-transfer-back{transition:none}}
+#station-intro[data-leaving] .intro-scene>.echo-air{visibility:visible;z-index:3;opacity:.55}
+</style>
 </head>
 <body>
-<div id="boot" aria-hidden="true">
-  <div class="inner">
-    <div class="win"><i></i><i></i><i></i><i></i></div>
-    <div class="t">窗 边 小 站</div>
+<dialog id="station-intro" aria-labelledby="intro-title" aria-describedby="intro-description">
+  <div class="intro-scene" hidden>
+    <iframe title="回响序章 · 椅子" tabindex="-1"></iframe>
+    <div class="intro-veil" aria-hidden="true"></div><div class="echo-air" aria-hidden="true"></div>
+    <div class="desk-transfer-back" aria-hidden="true"></div>
+    <p class="desk-transfer-note" aria-hidden="true">那天留下的东西，还在窗边。</p>
+    <div class="intro-scene-copy">
+      <div><p class="intro-theme" id="intro-scene-title">回响 · Echo｜记忆的回响</p><p id="intro-scene-line" class="intro-line" aria-live="polite">我们约好在庭园的椅子旁见。谁先离开，就在椅子上留一枝玫瑰。可我到的时候，那里只有一把空椅子。</p></div>
+      <div class="intro-actions">
+        <button type="button" id="intro-reveal">让底片显影</button>
+        <button type="button" class="intro-skip" id="intro-skip">跳过，去书桌</button>
+      </div>
+    </div>
   </div>
-</div>
+  <div class="intro-copy" hidden>
+    <p class="intro-theme">回响 · Echo｜记忆的回响</p>
+    <h1 id="intro-title">窗边小站</h1>
+    <p class="intro-body" id="intro-description">我把底片、磁带和那封没写完的信收在窗边。每件东西都留住了那天的一点痕迹，可一张照片还讲不完发生过什么。</p>
+    <p class="intro-body">先在书桌上找找那天的线索。想亲自回去看看，就翻开笔记本，顺着灰色庭园里的线索走回椅子旁。</p>
+    <form method="dialog"><button type="submit" autofocus>走到窗边 <span aria-hidden="true">→</span></button></form>
+  </div>
+</dialog>
+<script id="station-intro-script">
+(() => {
+  const intro=document.querySelector('#station-intro');
+  const params=new URLSearchParams(location.search);
+  let seen=false;
+  try{seen=sessionStorage.getItem('window-station:intro-story')==='1';}catch{}
+  if(params.get('intro')!=='1'&&(seen||['book','arcade','play','photos','mirror','letter','rose','leaf','finale'].some(key=>params.has(key))))return;
+  const scene=intro.querySelector('.intro-scene');
+  const frame=scene.querySelector('iframe');
+  const veil=scene.querySelector('.intro-veil');
+  const next=scene.querySelector('#intro-reveal');
+  const line=scene.querySelector('#intro-scene-line');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let stage='bare',pending=null;
+  let leaving=false;
+  function enterDesk(withTransition=false){
+    if(!intro.open||leaving)return;
+    if(!withTransition||reduced){intro.close();return;}
+    leaving=true;
+    next.disabled=true;
+    const start=performance.now();
+    const waitForDesk=()=>{
+      if(!intro.open)return;
+      const loader=document.querySelector('#desk-loading');
+      if(loader&&!loader.hidden&&performance.now()-start<3100){
+        setTimeout(waitForDesk,120);
+        return;
+      }
+      intro.dataset.leaving='';
+      setTimeout(()=>{
+        if(!intro.open)return;
+        intro.dataset.dissolve='';
+        setTimeout(()=>{if(intro.open)intro.close();},720);
+      },1450);
+    };
+    waitForDesk();
+  }
+  function navigate(variant){
+    stage=variant;
+    pending=variant;
+    intro.dataset.pending=variant;
+    veil.classList.add('on');
+    next.disabled=true;
+    const show=()=>{
+      if(!intro.open||pending!==variant)return;
+      frame.src='./sensory-garden/opening/?stage='+variant+'&introPreview=1&story=4';
+      timeout=setTimeout(()=>{
+        if(pending!==variant)return;
+        line.textContent=variant==='bloom'?'底片上，椅子旁开着玫瑰。可照片拍完以后，那枝约好留下的花去了哪里？':line.textContent;
+        finish(variant);
+      },11000);
+    };
+    if(reduced||variant==='bare')show();else setTimeout(show,520);
+  }
+  let timeout=0;
+  function finish(variant){
+    if(pending!==variant||!intro.open)return;
+    clearTimeout(timeout);pending=null;
+    delete intro.dataset.pending;
+    veil.classList.remove('on');
+    next.disabled=false;
+    if(variant==='bloom'){
+      line.textContent='底片上，椅子旁开着玫瑰。可照片拍完以后，那枝约好留下的花去了哪里？';
+      next.textContent='回窗边找线索';
+    }
+    next.focus({preventScroll:true});
+  }
+  function chairReady(event){
+    if(event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.type!=='chair-ready')return;
+    finish(event.data.stage);
+  }
+  addEventListener('message',chairReady);
+  intro.addEventListener('close',()=>{
+    clearTimeout(timeout);
+    pending=null;
+    removeEventListener('message',chairReady);
+    frame.removeAttribute('src');
+    delete intro.dataset.leaving;
+    delete intro.dataset.deskStory;
+    delete intro.dataset.pending;
+    delete intro.dataset.dissolve;
+    try{sessionStorage.setItem('window-station:intro-story','1');}catch{}
+    document.querySelector('#story-next')?.focus({preventScroll:true});
+  },{once:true});
+  next.addEventListener('click',()=>{
+    if(stage==='bloom'){enterDesk(true);return;}
+    navigate('bloom');
+  });
+  scene.querySelector('#intro-skip').addEventListener('click',()=>enterDesk());
+  intro.dataset.scene='chair';
+  intro.setAttribute('aria-labelledby','intro-scene-title');
+  intro.setAttribute('aria-describedby','intro-scene-line');
+  scene.hidden=false;
+  intro.showModal();
+  navigate('bare');
+})();
+</script>
 <main>
-  <div id="room-scroll" tabindex="0" aria-label="窗边场景，窄屏可左右滑动">
+  <div id="desk-loading" role="status"><div><p>窗边小站</p><span>正在载入 3D 书桌…</span></div></div>
+  <div id="room-scroll" hidden tabindex="0" aria-label="窗边场景，窄屏可左右滑动">
     <section class="room" aria-label="窗边书桌">
       <img class="room-image" src="window-room.png" alt="暖白窗光照进房间，落在雾蓝书桌、玫瑰和拍立得上。" width="1672" height="941" fetchpriority="high">
       <div class="atmosphere" aria-hidden="true">
@@ -27,6 +265,9 @@
         <div class="leaf-light"></div>
         <div class="dust"></div>
       </div>
+      <div class="chair-memory-light" aria-hidden="true"></div>
+      <i class="dried-rose-petal" aria-hidden="true"></i><i class="dried-rose-petal small" aria-hidden="true"></i>
+      <a class="chair-print" href="sensory-garden/" aria-label="庭园旧照 · 走进感知庭园"><span class="chair-print-image" aria-hidden="true"></span><span class="chair-print-caption" aria-hidden="true">庭园旧照</span></a>
       <div id="hotspots"></div>
     </section>
   </div>
@@ -41,6 +282,22 @@
       <button id="weather" aria-pressed="true" title="暂停窗边动效">风与光</button>
       <button id="orbit" aria-pressed="false">效果图</button>
       <details id="item-menu"><summary>桌上小物</summary><nav aria-label="桌上小物"></nav></details>
+      <details id="station-guide">
+  <summary>桌上的线索</summary>
+  <div class="station-guide-panel">
+    <p>那天的记忆散在这张桌上。每碰一件东西，就能找回一点。 <a href="?intro=1">重看序章</a></p>
+    <ul>
+      <li><a href="photo-room.html?view=40">绿色拍立得相机</a>通往显影室，旧画面会慢慢浮出来。</li>
+      <li><a href="desk-tape.html?view=46">磁带</a>里，还留着那天窗外的声音。</li>
+      <li><a href="dear-u/?window=36">旧信</a>里，有些话只写到一半。</li>
+      <li><a href="desk-note.html">便签</a>留给你，记下想留下的一句。</li>
+      <li><a href="bathroom-mirror.html?drops=22">镜面</a>的雾气擦开又回来，像一段时清时淡的记忆。</li>
+      <li><a href="arcade.html?glow=36">游戏机</a>里，还可以再接一次那天的风。</li>
+      <li><a href="rose-music/?bloom=1&amp;ready=30">桌上的玫瑰</a>会跟着声音动，把记忆里的花带回眼前。</li>
+      <li><a href="sensory-garden/">翻开笔记本</a>，沿着线索回到椅子旁。</li>
+    </ul>
+  </div>
+</details>
     </div>
     <div id="nanjing-data"><span id="nanjing-status" role="status">正在读取南京天气…</span><div id="nanjing-meta"><span id="nanjing-updated"></span><a href="https://open-meteo.com/en/docs" target="_blank" rel="noopener" aria-label="天气数据来源 Open-Meteo">Open-Meteo</a></div></div>
   </header>
@@ -67,30 +324,123 @@
   </div>
   <a href="sensory-garden/">进入感知庭园</a>
 </dialog>
-<script>
-(function () {
-  var b = document.getElementById('boot');
-  if (!b) return;
-  var img = document.querySelector('.room-image');
-  var closed = false;
-  var MIN_MS = 1600;           /* 动画至少显示 1.6 秒 */
-  var start = Date.now();
-  function done() {
-    if (closed) return;
-    closed = true;
-    var wait = Math.max(0, MIN_MS - (Date.now() - start));
-    setTimeout(function () {
-      b.classList.add('done');
-      setTimeout(function () { if (b && b.parentNode) b.parentNode.removeChild(b); }, 900);
-    }, wait);
+<dialog id="story-return" aria-labelledby="return-title" aria-describedby="return-line"><div class="echo-air" aria-hidden="true"></div>
+ <article>
+  <p class="return-chapter">回响 · Echo</p>
+  <h2 id="return-title"></h2>
+  <p id="return-line"></p>
+  <p id="return-next" class="return-next"></p>
+  <form method="dialog"><button type="submit" aria-label="继续，回到书桌">点击继续</button></form>
+ </article>
+</dialog>
+<aside id="story-guide" aria-label="剧情指引"><p id="story-clue" aria-live="polite"></p><p id="story-prompt">书桌上，旧照片旁边有一台绿色的拍立得相机。</p><a id="story-next" href="photo-room.html">点拍立得相机</a><button type="button" id="story-dismiss">退出指引</button></aside><script id="story-route">
+(() => {
+  const guide=document.querySelector('#story-guide');
+  const next=document.querySelector('#story-next');
+  const panel=document.querySelector('#station-guide');
+  const prompt=document.querySelector('#story-prompt');
+  const clue=document.querySelector('#story-clue');
+  const returnCard=document.querySelector('#story-return');
+  const titles=['显影以后','磁带停下时','信纸上的痕迹','写下一句话','雾散以后','风吹过以后','花还在轻轻晃','庭园出口','故事的回响','接住那阵风'];
+  const extra=[
+    '先把椅子旁的木盒记在心里。那些没解开的线索，还能在窗边慢慢找。',
+    '木盒里的干玫瑰还在。那次没赶上的告别，终于有了回信。',
+    '落叶是那阵风留下的形状。窗边那三枝玫瑰，也还记得它的节奏。'
+  ];
+  function explicitReturn(){
+    const p=new URLSearchParams(location.search);
+    if(p.has('finale'))return 8;
+    if(p.has('book'))return 7;
+    if(p.has('leaf'))return 9;
+    if(p.has('photos'))return 0;
+    if(p.get('play')==='41')return 1;
+    if(p.has('letter'))return 2;
+    if(p.get('play')==='39')return 3;
+    if(p.has('mirror'))return 4;
+    if(p.has('arcade'))return 5;
+    if(p.has('rose'))return 6;
+    return null;
   }
-  if (img && !img.complete) {
-    img.addEventListener('load', done, { once: true });
-    img.addEventListener('error', done, { once: true });
-  } else {
-    setTimeout(done, 200);
+  function showReturn(index,follow){
+    if(index===null||history.state?.storyReturnShown)return;
+    returnCard.querySelector('#return-title').textContent=titles[index];
+    returnCard.querySelector('#return-line').textContent=echoes[index]??extra[index-7];
+    returnCard.querySelector('#return-next').textContent=index===8?'':prompts[follow];
+    if(!returnCard.open)returnCard.showModal();
   }
-  setTimeout(done, 8000);
+  returnCard.addEventListener('click',event=>{
+    if(event.target.closest('button'))return;
+    returnCard.close();
+  });
+  returnCard.addEventListener('close',()=>{
+    history.replaceState({...history.state,storyReturnShown:true},'');
+    next.focus({preventScroll:true});
+  });
+  const links=[...panel.querySelectorAll('li a')];
+  const prompts=['书桌上，旧照片旁边有一台绿色的拍立得相机。','点书桌左侧那盒磁带，听听那天窗外的声音。','点台灯左边的火漆信封，拆开那封旧信。','点笔记本下方的便签，留下一句话。','擦开镜上的雾，看一眼此刻的自己。','点桌中央的小电脑，再接一次窗外的风。','点花瓶里的红玫瑰，听声音让花动起来。','翻开左边的红色笔记本，或者点台灯旁的椅子照片。'];
+  const labels=['点拍立得相机','听磁带','拆开旧信','写张便签','去擦镜子','打开游戏机','点桌上的红玫瑰','进入感知庭园'];
+  const echoes=["显影后才看清，花开时天还是晴的。想知道后来发生了什么，得听听那卷磁带。","磁带里先有风声，后来才下起雨。桌上还有一封没写完的信。","信纸上有干花留下的印子。那天的约定，或许值得先写下来。","写下约定，才想起那天自己也在赶路。镜子里是今天的你。","擦开雾气以后，你又想起雨前吹过窗边的那阵风。","风一吹，落叶顺着小路跑向庭园。你记起椅子旁那一抹红。","看着窗边的玫瑰动起来，你终于想再走一趟。也许那枝花还在庭园。"];
+  const key='window-station:story-step',pending='window-station:story-pending',complete='window-station:story-ending';
+  let nextIndex=0;
+  function visit(i){
+    if(i<0||i>=7)return;
+    try{sessionStorage.setItem(pending,String(i));}catch{}
+  }
+  document.addEventListener('station-story-visit',event=>{
+    const url=new URL(event.detail,location.href);
+    visit(links.findIndex(link=>new URL(link.href).pathname===url.pathname));
+  });
+  next.addEventListener('click',()=>visit(nextIndex));
+  links.forEach((link,i)=>link.addEventListener('click',()=>visit(i)));
+  document.querySelector('#story-dismiss').addEventListener('click',()=>{
+    guide.hidden=true;
+    panel.querySelector('summary')?.focus({preventScroll:true});
+  });
+  addEventListener('pageshow',()=>{
+    let returned=null,ended=false;
+    try{
+      const step=Number(sessionStorage.getItem(key));
+      nextIndex=Number.isInteger(step)?Math.min(7,Math.max(0,step)):0;
+      const value=sessionStorage.getItem(pending);
+      if(value!==null&&echoes[Number(value)]){
+        returned=Number(value);
+        sessionStorage.removeItem(pending);
+        if(returned===nextIndex)sessionStorage.setItem(key,String(++nextIndex));
+      }
+      ended=sessionStorage.getItem(complete)==='1';
+    }catch{}
+    const cardIndex=explicitReturn()??returned;
+    if(cardIndex!==null)guide.hidden=false;
+    showReturn(cardIndex,nextIndex);
+    if(ended){
+      clue.textContent='那天的人已经离开，留下的声音、影像和字句还会回响。';
+      prompt.textContent='《窗边小站》故事结束。你还可以回到庭园。';
+      next.textContent='再次进入庭园';
+      next.href=links[7].href;
+      return;
+    }
+    clue.textContent=returned===null?'':echoes[returned];
+    prompt.textContent=prompts[nextIndex];
+    next.textContent=labels[nextIndex];
+    next.href=links[nextIndex].href;
+  });
+})();
+</script>
+<script id="echo-air-script">
+(() => {
+ const palette=['#b4c9ff','#d7bce9','#f4dec1'];
+ for(const host of document.querySelectorAll('.echo-air')){
+   const fragment=document.createDocumentFragment();
+   for(let row=0;row<5;row++){
+     for(let col=0;col<10;col++){
+       const i=row*10+col;
+       const mote=document.createElement('i');
+       mote.style.cssText=`--x:${(col+.14+(i*.41%1)*.72)*10}%;--y:${(row+.10+(i*.63%1)*.81)*20}%;--size:${1.25+(i*.37%1)*2.2}px;--tone:${palette[i%3]};--duration:${4+i%6*.84}s;--delay:${-i*.41}s;--drift:${i%2?14:-12}px`;
+       fragment.append(mote);
+     }
+   }
+   host.append(fragment);
+ }
 })();
 </script>
 </body>

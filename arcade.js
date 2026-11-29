@@ -141,7 +141,7 @@ function cat(signal){
   return {left:middle-83,right:middle+83,y:i*step};
  });
  const ctx=canvas.getContext('2d');
- const sky=ctx.createLinearGradient(0,0,0,410);sky.addColorStop(0,'#a4c8df');sky.addColorStop(.57,'#f1d8cc');sky.addColorStop(1,'#ffe8b5');
+ const sky=ctx.createLinearGradient(0,0,0,410);sky.addColorStop(0,'#202e59');sky.addColorStop(.57,'#51436e');sky.addColorStop(1,'#8b637d');
  for(const [arrow,dir] of [['←',-1],['→',1]]){
   const key=button(arrow,controls,e=>{if(e.detail===0)x=Math.max(14,Math.min(486,x+dir*24))});
   key.setAttribute('aria-label',dir===-1?'向左移动':'向右移动');

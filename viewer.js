@@ -44,6 +44,51 @@ export async function createViewer(viewport, onInspect, onHover = () => {}) {
       new THREE.TextureLoader().loadAsync('./season-garden.webp')
     ]);
     const scene = asset.scene;
+    let resolveFirstFrame;
+    const firstFrame=new Promise(resolve=>{resolveFirstFrame=resolve;});
+    const glow=document.createElement('canvas');
+    glow.width=glow.height=32;
+    const glowContext=glow.getContext('2d');
+    const halo=glowContext.createRadialGradient(16,16,0,16,16,16);
+    halo.addColorStop(0,'#fff');
+    halo.addColorStop(.26,'rgba(255,255,255,.78)');
+    halo.addColorStop(1,'rgba(255,255,255,0)');
+    glowContext.fillStyle=halo;
+    glowContext.fillRect(0,0,32,32);
+    const glowTexture=new THREE.CanvasTexture(glow);
+    const moteGeometry=new THREE.BufferGeometry();
+    const base=[],colors=[];
+    const palette=['#ffdfb7','#d0b7ee','#f7aeb5'].map(c=>new THREE.Color(c));
+    const moteCount=60;
+    for(let i=0;i<moteCount;i++){
+      const slot=Math.floor(i/2),side=i%2?1:-1;
+      const column=slot%6,row=Math.floor(slot/6);
+      const x=side*(.10+(column+.22+(slot*.39%1)*.56)*.36);
+      const y=1.15+(row+.14+(slot*.43%1)*.72)*.31;
+      const z=-.62+((slot*.755+i%2*.16)%1)*1.52;
+      base.push(x,y,z);
+      const c=palette[i%3];
+      colors.push(c.r,c.g,c.b);
+    }
+    const motePositions=new Float32Array(base);
+    const moteAttribute=new THREE.BufferAttribute(motePositions,3);
+    moteGeometry.setAttribute('position',moteAttribute);
+    moteGeometry.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+    const moteMaterial=new THREE.PointsMaterial({size:.044,vertexColors:true,map:glowTexture,transparent:true,opacity:.68,depthWrite:false,blending:THREE.AdditiveBlending});
+    const motes=new THREE.Points(moteGeometry,moteMaterial);
+    motes.frustumCulled=false;
+    // Decorative points must not participate in picking physical desk objects.
+    motes.raycast=()=>{};
+    scene.add(motes);
+    function updateRoseMotes(time){
+      for(let i=0;i<moteCount;i++){
+        const offset=i*3,phase=i*2.38;
+        motePositions[offset]=base[offset]+Math.sin(time*.23+phase)*.15;
+        motePositions[offset+1]=base[offset+1]+Math.cos(time*.31+phase)*.085;
+        motePositions[offset+2]=base[offset+2]+Math.sin(time*.19+phase)*.10;
+      }
+      moteAttribute.needsUpdate=true;
+    }
     const camera = asset.cameras[0];
     if (!camera) throw new Error('Room camera missing.');
     const target = new THREE.Vector3(0, 1.5, -.17);
@@ -95,6 +140,28 @@ export async function createViewer(viewport, onInspect, onHover = () => {}) {
       if (object.isMesh) {
         object.castShadow = !/^Garden view|^Floor board|^Side wall|^Wallpaper|^Blue leaf print/.test(name);
         object.receiveShadow = !/^Garden view/.test(name);
+        const isDeskPaint = object.material.name === 'Dusty painted blue';
+        if (isDeskPaint || /^(Wallpaper|Side ?wall)/.test(name)) {
+          const tint = isDeskPaint ? '#d8c6e7' : name.startsWith('Wallpaper') ? '#9c90aa' : '#a196ad';
+          const recolor = material => {
+            const copy = material.clone();
+            copy.color?.set(tint);
+            if (isDeskPaint && copy.map) {
+              // Retain the grain without the blue tint baked into the texture.
+              copy.onBeforeCompile = shader => {
+                const grain = THREE.ShaderChunk.map_fragment.replace(
+                  'diffuseColor *= sampledDiffuseColor;',
+                  'diffuseColor *= vec4(vec3(mix(dot(sampledDiffuseColor.rgb, vec3(0.2126, 0.7152, 0.0722)), 1.0, 0.48)), sampledDiffuseColor.a);'
+                );
+                shader.fragmentShader = shader.fragmentShader.replace('#include <map_fragment>', grain);
+              };
+            }
+            return copy;
+          };
+          object.material = Array.isArray(object.material)
+            ? object.material.map(recolor)
+            : recolor(object.material);
+        }
       }
       const match = labels.find(([pattern]) => pattern.test(name));
       if (match && !labels.find(([pattern]) => pattern.test(nameOf(object.parent)))) parts.get(match[1]).push(object);
@@ -107,6 +174,32 @@ export async function createViewer(viewport, onInspect, onHover = () => {}) {
       if (!entry) continue;
       entry.group.userData.item = id;
       groups.set(id,entry);
+    }
+    const letter=groups.get('letter');
+    if(letter){
+      const origin=letter.origin.clone();
+      const bounds=new THREE.Box3().setFromObject(letter.group);
+      origin.x=bounds.max.x+.22;
+      origin.y=bounds.min.y+.016;
+      origin.z+=.08;
+      const print=new THREE.Group();
+      print.position.copy(origin);
+      print.rotation.y=-.23;
+      print.userData.item='chairPrint';
+      const paper=new THREE.Mesh(new THREE.PlaneGeometry(.29,.34),new THREE.MeshStandardMaterial({color:'#e9d8b7',roughness:.87,side:THREE.DoubleSide}));
+      paper.rotation.x=-Math.PI/2;
+      print.add(paper);
+      const photoMaterial=new THREE.MeshBasicMaterial({color:'#536080',side:THREE.DoubleSide});
+      const image=new THREE.Mesh(new THREE.PlaneGeometry(.251,.255),photoMaterial);
+      image.rotation.x=-Math.PI/2;image.position.set(0,.002,-.023);
+      print.add(image);
+      new THREE.TextureLoader().load('./chair-memory-print.jpg',texture=>{
+        texture.colorSpace=THREE.SRGBColorSpace;
+        texture.repeat.set(.56,.72);texture.offset.set(.22,.20);
+        photoMaterial.map=texture;photoMaterial.color.set('#ffffff');photoMaterial.needsUpdate=true;
+      },undefined,()=>{});
+      scene.add(print);
+      groups.set('chairPrint',{group:print,origin,lift:0});
     }
     const screenMaterials = [];
     groups.get('computer')?.group.traverse(object => {
@@ -251,7 +344,7 @@ export async function createViewer(viewport, onInspect, onHover = () => {}) {
       const dt = lastTime === undefined ? 1/60 : Math.min((time-lastTime)/1000,.05);
       lastTime=time;
       const breeze=liveWeather ? THREE.MathUtils.clamp(.35+liveWeather.wind/18,.35,2.2) : 1;
-      if (!reduced.matches && wind) { elapsed+=dt*breeze; mixer.update(dt*breeze); weatherParticles.update(elapsed); dust(elapsed); }
+      if (!reduced.matches && wind) { elapsed+=dt*breeze; mixer.update(dt*breeze); weatherParticles.update(elapsed); dust(elapsed); updateRoseMotes(elapsed); }
       const smooth = reduced.matches ? 1 : 1-Math.exp(-dt*12);
       const newWidth=viewport.clientWidth,newHeight=viewport.clientHeight;
       if (!newWidth || !newHeight) return;
@@ -296,6 +389,7 @@ export async function createViewer(viewport, onInspect, onHover = () => {}) {
       sun.intensity=seasons[season].strength*(.81-.09*coverage)*sunlight;
       reflect?.(camera,time);
       renderer.render(scene,camera);
+      if(resolveFirstFrame){resolveFirstFrame();resolveFirstFrame=null;}
     }
     function eventPoint(event) {
       const b=canvas.getBoundingClientRect();
@@ -319,7 +413,7 @@ export async function createViewer(viewport, onInspect, onHover = () => {}) {
       point=eventPoint(event);
       if (!drag || drag.id!==event.pointerId) return;
       const dx=event.clientX-drag.x,dy=event.clientY-drag.y;
-      drag.moved ||= Math.hypot(dx,dy)>5;
+      drag.moved ||= Math.hypot(dx,dy)>(drag.hit.item ? (event.pointerType==='touch' ? 14 : 8) : 5);
       if (!drag.moved) return;
       canvas.style.cursor='grabbing';
       if (drag.hit.curtain) {
@@ -338,8 +432,8 @@ export async function createViewer(viewport, onInspect, onHover = () => {}) {
     canvas.onpointerup=event=>{
       if (!drag || drag.id!==event.pointerId) return;
       if (!drag.moved && !drag.hit.curtain) {
-        const item=drag.hit.item;
-        pinned=pinned===item ? undefined : item;
+        const item=drag.hit.item ?? hitTest(eventPoint(event),hovered).item;
+        pinned=item;
         onInspect(pinned);
       }
       drag=undefined;
@@ -348,6 +442,7 @@ export async function createViewer(viewport, onInspect, onHover = () => {}) {
     canvas.onpointerleave=()=>{if (!drag) point=undefined;};
     canvas.onpointercancel=()=>{drag=undefined;point=undefined;};
     return {
+      firstFrame,
       setActive(value) {
         active=value;
         lastTime=undefined;

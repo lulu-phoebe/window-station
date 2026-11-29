@@ -64,7 +64,7 @@ function drawSignal(){
   const title=titles[Math.min(2,Math.floor(positionNow/6))];
   if(status.textContent!==title&&(!status.textContent.startsWith('声音')||source))status.textContent=title;
   graph.clearRect(0,0,display.width,display.height);
-  graph.strokeStyle='#f1cf87';graph.lineWidth=2;
+  graph.strokeStyle='#dec4ee';graph.lineWidth=2;
   if(source&&toneData)analyser.getByteTimeDomainData(toneData);
   graph.beginPath();
   for(let i=0;i<256;i++){
@@ -85,13 +85,13 @@ function model(){
   const scene=new THREE.Scene();
   const camera=new THREE.PerspectiveCamera(36,1,.1,50);
   camera.position.set(0,0,7.5);
-  scene.add(new THREE.HemisphereLight('#fff0d8','#566b78',2.1));
+  scene.add(new THREE.HemisphereLight('#fff0d8','#504469',2.1));
   const light=new THREE.DirectionalLight('#ffe2b6',2.4);light.position.set(-3,4,6);scene.add(light);
-  const rim=new THREE.DirectionalLight('#c8f4ff',1.6);rim.position.set(4,-2,3);scene.add(rim);
+  const rim=new THREE.DirectionalLight('#c6c0df',1.6);rim.position.set(4,-2,3);scene.add(rim);
   const tape=new THREE.Group();
   tape.rotation.set(-.16,.23,-.045);scene.add(tape);
   const material=(color,metalness=0)=>new THREE.MeshStandardMaterial({color,metalness,roughness:.38});
-  const blue=material('#527f83'), ivory=material('#ead5a6'), dark=material('#193139'), copper=material('#a7734b',.35), steel=material('#d7c3a1',.5);
+  const blue=material('#4a67a8'), ivory=material('#ead5a6'), dark=material('#20294f'), copper=material('#8c789a',.35), steel=material('#d3bdd9',.5);
   function mesh(geometry,finish,x,y,z,parent=tape){
     const object=new THREE.Mesh(geometry,finish);object.position.set(x,y,z);parent.add(object);return object;
   }
@@ -105,9 +105,38 @@ function model(){
     const screw=mesh(new THREE.CylinderGeometry(.062,.062,.035,18),steel,x,y,.18);screw.rotation.x=Math.PI/2;
     box(.083,.012,.01,dark,x,y,.204);
   }
+  const glass = new THREE.MeshPhysicalMaterial({
+    color:'#998db4',transparent:true,opacity:.24,roughness:.15,metalness:.15,
+    clearcoat:1,depthWrite:false
+  });
+  const cover = box(2.82,.83,.027,glass,0,.13,.352);
+  cover.renderOrder=4;
+  box(2.66,.055,.016,copper,0,.55,.267);
+  box(2.66,.04,.016,steel,0,-.29,.267);
+  for(let i=0;i<15;i++)box(.017,.12,.025,dark,-1.4+i*.2,-1.005,.171);
+  for(const x of [-1.11,1.11]){
+    box(.36,.11,.035,dark,x,-.68,.205);
+    box(.28,.055,.02,steel,x,-.68,.23);
+  }
+  const label = document.createElement('canvas');
+  label.width=1024;label.height=160;
+  const ink = label.getContext('2d');
+  ink.fillStyle='#e9d5a9';ink.fillRect(0,0,1024,160);
+  for(let i=0;i<9000;i++){
+    ink.fillStyle=i%2?'#f7ecd135':'#7c613522';
+    ink.fillRect((i*91)%1024,(i*37)%160,2,1);
+  }
+  ink.fillStyle='#6b567e';ink.fillRect(0,138,1024,12);
+  ink.fillStyle='#35293f';ink.font='bold 66px Georgia';ink.fillText('WINDOW TAPES',26,88);
+  ink.font='32px Georgia';ink.fillText('A  /  18s',813,99);
+  const print=new THREE.CanvasTexture(label);
+  print.colorSpace=THREE.SRGBColorSpace;
+  mesh(new THREE.PlaneGeometry(3.02,.47),new THREE.MeshStandardMaterial({map:print,roughness:.92}),0,.77,.205);
   const hubs=[];
   for(const x of [-.88,.88]){
     const reel=new THREE.Group();reel.position.set(x,.13,.246);tape.add(reel);hubs.push(reel);
+    const pack=mesh(new THREE.CylinderGeometry(.303,.303,.07,48),dark,0,0,-.021,reel);pack.rotation.x=Math.PI/2;
+    for(let ring=0;ring<5;ring++)mesh(new THREE.TorusGeometry(.257+ring*.012,.004,6,48),copper,0,0,.02,reel);
     mesh(new THREE.TorusGeometry(.335,.053,10,40),copper,0,0,0,reel);
     mesh(new THREE.TorusGeometry(.18,.045,9,32),steel,0,0,.018,reel);
     for(let i=0;i<6;i++){
