@@ -49,7 +49,7 @@ function geometry(polygon) {
 const destinations = {
   cassette:'desk-tape.html?view=46',note:'desk-note.html',pencil:'desk-note.html',
   camera:'photo-room.html?view=40',photos:'photo-room.html?view=40#album',
-  computer:'arcade.html?glow=36',letter:'dear-u/?window=36',
+  computer:'arcade.html?glow=36',keyboard:'spike-hop.html',letter:'dear-u/?window=36',
   chairPrint:'sensory-garden/',notebook:'sensory-garden/',rose:'rose-music/?bloom=1&ready=30',
   vase:'rose-music/?bloom=1&ready=30',mirror:'bathroom-mirror.html?drops=22'
 };
