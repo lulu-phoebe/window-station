@@ -1,5 +1,5 @@
 import * as T from './three.module.js';
-import {makeGardenCollectibles} from './garden-mementos.mjs?v=1';
+import {makeGardenCollectibles} from './garden-mementos.js?v=1';
 import {createMementoQuest} from './memento-quest.js?v=2';
 import {GLTFLoader} from './vendor/GLTFLoader.js?v=texture-fix';
 const scene=new T.Scene();scene.background=new T.Color('#aaa8a8');scene.fog=new T.FogExp2('#aaa8a8',.014);
