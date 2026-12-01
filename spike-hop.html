@@ -4,17 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>键帽跳跳 · 窗边小站</title>
-  <link rel="stylesheet" href="spike-hop.css?v=2">
-  <script type="module" src="spike-hop.js?v=2"></script>
+  <link rel="stylesheet" href="spike-hop.css?v=3">
+  <script type="module" src="spike-hop.js?v=3"></script>
 </head>
 <body>
   <main>
-    <a href="./">← 回到窗边</a>
-    <h1>键帽跳跳</h1>
-    <h2 id="level"></h2>
-    <p id="hint"></p>
-    <canvas id="board" width="800" height="350" aria-label="横版跳刺关卡"></canvas>
-    <p id="status" role="status"></p>
+    <a class="back" href="./">← 回到窗边</a>
+    <section class="cabinet" aria-labelledby="title">
+      <header>
+        <h1 id="title">键帽跳跳</h1>
+        <h2 id="level"></h2>
+      </header>
+      <canvas id="board" width="800" height="350" aria-label="横版跳刺关卡"></canvas>
+      <p id="hint"></p>
+      <p id="status" role="status"></p>
+    </section>
     <div class="controls" aria-label="游戏控制">
       <button data-key="left" aria-label="向左跑">←</button>
       <button data-key="right" aria-label="向右跑">→</button>

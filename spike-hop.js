@@ -49,6 +49,18 @@ let traps;
 let finished = false;
 let deaths = 0;
 let jumpQueued = false;
+let sceneTime = 0;
+let facing = 1;
+const particles = [];
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+function burst(x, y, color, count) {
+  if (reducedMotion.matches) return;
+  for (let index = 0; index < count; index += 1) {
+    const angle = Math.PI * (index + .5) / count;
+    particles.push({ x, y, vx: Math.cos(angle) * 105, vy: -Math.sin(angle) * 110, life: .34, color });
+  }
+}
 
 function reset(message = '') {
   const level = levels[levelIndex];
@@ -79,8 +91,10 @@ function advance() {
   if (finished) return;
   const level = levels[levelIndex];
   const direction = Number(inputIsDown('right')) - Number(inputIsDown('left'));
+  if (direction) facing = direction;
   player.x = Math.max(0, Math.min(canvas.width - width, player.x + direction * speed * step));
   if (jumpQueued && player.jumps < 2) {
+    burst(player.x + width / 2, player.y + height, player.jumps ? '#b9d5ff' : '#ffe3a2', 6);
     player.vy = player.jumps === 0 ? -460 : -425;
     player.jumps += 1;
     player.grounded = false;
@@ -99,6 +113,7 @@ function advance() {
         player.vy = 0;
         player.jumps = 0;
         player.grounded = true;
+        if (!wasGrounded) burst(player.x + width / 2, y, '#e0b68d', 4);
         break;
       }
     }
@@ -118,6 +133,7 @@ function advance() {
     trap.age !== null && trap.age >= trap.delay &&
     hitsSpike(trap.xNow, trap.yNow, trap.w, trap.h));
   if (player.y > canvas.height + 24 || level.spikes.some(spike => hitsSpike(...spike)) || hitTrap) {
+    burst(player.x + width / 2, player.y + height / 2, '#ffad9f', 10);
     deaths += 1;
     keys.clear();
     pointers.clear();
@@ -151,31 +167,72 @@ function paintSpike(x, y, w, h, color) {
     ctx.lineTo(left + base / 2, y);
     ctx.lineTo(left + base, y + h);
     ctx.fill();
+    ctx.fillStyle = '#fff2cb';
+    ctx.fillRect(Math.round(left + base / 2), Math.round(y + h * .43), 2, Math.max(0, Math.round(h * .24)));
+    ctx.fillStyle = color;
+  }
+}
+
+const palettes = [
+  { wall: '#322936', sky: '#f2b38a', horizon: '#926680', hills: '#714b62', wood: '#754858', cap: '#dbab83', edge: '#4c3544' },
+  { wall: '#30263c', sky: '#ad8abe', horizon: '#5d557f', hills: '#4a3e68', wood: '#5f466a', cap: '#c894ae', edge: '#41344f' },
+  { wall: '#23273e', sky: '#677fb2', horizon: '#383d69', hills: '#303455', wood: '#454d73', cap: '#a5b1d1', edge: '#30354d' },
+];
+
+function rect(color, x, y, w, h) {
+  ctx.fillStyle = color;
+  ctx.fillRect(Math.round(x), Math.round(y), w, h);
+}
+
+function drawRoom(palette) {
+  rect(palette.wall, 0, 0, 800, 350);
+  rect('#201e30', 109, 20, 582, 235);
+  for (let band = 0; band < 8; band += 1) {
+    ctx.fillStyle = band < 4 ? palette.sky : palette.horizon;
+    ctx.globalAlpha = band < 4 ? 1 - band * .1 : .55 + band * .05;
+    ctx.fillRect(121, 31 + band * 26, 558, 26);
+  }
+  ctx.globalAlpha = 1;
+  rect(levelIndex === 0 ? '#ffe6a6' : '#efe4e7', 511, 53, 37, 37);
+  for (let index = 0; index < 16; index += 1) {
+    const x = 123 + index * 34;
+    const y = 154 + (index * 19 % 47);
+    rect(palette.hills, x, y, 34, 239 - y);
+    if (levelIndex > 0) rect('#ffce93', x + 8, y + 11, 3, 3);
+  }
+  for (let index = 0; index < 12; index += 1) {
+    const light = reducedMotion.matches ? 1 : .7 + Math.sin(sceneTime * 2 + index) * .26;
+    ctx.globalAlpha = light;
+    rect('#fff0cd', 141 + (index * 73 % 512), 43 + (index * 17 % 79), 2, 2);
+  }
+  ctx.globalAlpha = 1;
+  rect('#382e43', 396, 31, 8, 214);
+  rect('#382e43', 121, 137, 558, 6);
+  rect('#876171', 99, 239, 604, 8);
+  for (let index = 0; index < 4; index += 1) {
+    rect(palette.hills, 28 + index * 12, 252 - index * 6, 9, 58 + index * 6);
+    rect(palette.cap, 30 + index * 12, 259 - index * 6, 5, 2);
   }
 }
 
 function draw() {
-  ctx.fillStyle = '#23283a';
-  ctx.fillRect(0, 0, canvas.width, canvas.height);
-  ctx.fillStyle = '#303952';
-  ctx.fillRect(113, 35, 574, 207);
-  ctx.fillStyle = '#272d41';
-  ctx.fillRect(396, 35, 8, 207);
-  ctx.fillRect(113, 139, 574, 7);
+  const palette = palettes[levelIndex];
+  drawRoom(palette);
 
   const level = levels[levelIndex];
   for (const [x, y, w] of level.platforms) {
-    ctx.fillStyle = '#454759';
-    ctx.fillRect(x, y, w, 16);
-    ctx.fillStyle = '#b79780';
-    ctx.fillRect(x, y, w, 4);
+    rect(palette.edge, x, y + 7, w, 15);
+    rect(palette.wood, x, y + 3, w, 12);
+    rect(palette.cap, x, y, w, 3);
+    for (let grain = x + 11; grain < x + w - 20; grain += 27) {
+      rect(palette.edge, grain, y + 9, 15, 2);
+    }
   }
-  ctx.fillStyle = '#a7d2a1';
-  ctx.fillRect(exit.x, exit.y, exit.w, exit.h);
-  ctx.fillStyle = '#3f625a';
-  ctx.fillRect(exit.x + 4, exit.y + 4, exit.w - 8, exit.h - 4);
-  ctx.fillStyle = '#fff1b4';
-  ctx.fillRect(exit.x + 8, exit.y + 29, 4, 4);
+  rect('#6e5956', exit.x - 3, exit.y - 3, exit.w + 6, exit.h + 3);
+  rect('#d4c487', exit.x, exit.y, exit.w, exit.h);
+  rect('#4f766a', exit.x + 4, exit.y + 4, exit.w - 8, exit.h - 4);
+  rect('#ffeb9d', exit.x + 8, exit.y + 29, 4, 4);
+  rect('#ffeb9d', exit.x + 12, exit.y - 10, 5, 4);
 
   level.spikes.forEach(spike => paintSpike(...spike, '#ffaaa9'));
   for (const trap of traps) {
@@ -188,13 +245,20 @@ function draw() {
     }
   }
 
-  ctx.fillStyle = '#b77f63';
-  ctx.fillRect(player.x, player.y + 4, width, height - 4);
-  ctx.fillStyle = '#ffdb92';
-  ctx.fillRect(player.x + 1, player.y, width - 2, height - 5);
-  ctx.fillStyle = '#372843';
-  ctx.fillRect(player.x + 5, player.y + 8, 2, 3);
-  ctx.fillRect(player.x + 13, player.y + 8, 2, 3);
+  for (const particle of particles) {
+    ctx.globalAlpha = particle.life / .34;
+    rect(particle.color, particle.x, particle.y, 3, 3);
+  }
+  ctx.globalAlpha = 1;
+  const { x, y } = player;
+  rect('#513549', x + 2, y + 3, width - 4, height - 3);
+  rect('#ad6d61', x, y + 4, width, height - 7);
+  rect('#ffdb92', x + 2, y + 1, width - 4, height - 8);
+  rect('#fff0ba', x + 4, y + 2, width - 8, 2);
+  rect('#372843', x + 6 + facing, y + 7, 2, 4);
+  rect('#372843', x + 12 + facing, y + 7, 2, 4);
+  rect('#e88f86', x + 4, y + 12, 3, 2);
+  rect('#e88f86', x + 13, y + 12, 3, 2);
 }
 
 const bindings = new Map([['ArrowLeft', 'left'], ['ArrowRight', 'right'], ['ArrowUp', 'jump'], ['Space', 'jump']]);
@@ -246,6 +310,15 @@ function frame(time) {
   previousTime = time;
   while (accumulated >= step) {
     advance();
+    sceneTime += step;
+    for (let index = particles.length - 1; index >= 0; index -= 1) {
+      const particle = particles[index];
+      particle.life -= step;
+      particle.x += particle.vx * step;
+      particle.y += particle.vy * step;
+      particle.vy += 420 * step;
+      if (particle.life <= 0) particles.splice(index, 1);
+    }
     accumulated -= step;
   }
   draw();
