@@ -39,8 +39,9 @@ const keys = new Set();
 const pointers = new Map();
 const width = 20;
 const height = 24;
-const speed = 275;
-const gravity = 1350;
+const runSpeed = 275;
+const airSpeed = 220;
+const gravity = 1600;
 const step = 1 / 120;
 const exit = { x: 749, y: 255, w: 29, h: 55 };
 let levelIndex = 0;
@@ -92,14 +93,15 @@ function advance() {
   const level = levels[levelIndex];
   const direction = Number(inputIsDown('right')) - Number(inputIsDown('left'));
   if (direction) facing = direction;
-  player.x = Math.max(0, Math.min(canvas.width - width, player.x + direction * speed * step));
   if (jumpQueued && player.jumps < 2) {
     burst(player.x + width / 2, player.y + height, player.jumps ? '#b9d5ff' : '#ffe3a2', 6);
-    player.vy = player.jumps === 0 ? -460 : -425;
+    player.vy = player.jumps === 0 ? -425 : -402;
     player.jumps += 1;
     player.grounded = false;
   }
   jumpQueued = false;
+  const speed = player.grounded ? runSpeed : airSpeed;
+  player.x = Math.max(0, Math.min(canvas.width - width, player.x + direction * speed * step));
 
   const previousBottom = player.y + height;
   const wasGrounded = player.grounded;
