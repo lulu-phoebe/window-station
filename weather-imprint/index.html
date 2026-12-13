@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="把南京此刻的天气收进一颗石象路水晶球。">
+  <title>石象路天气球 · 风有形</title>
+  <link rel="stylesheet" href="./style.css?v=optical-glass">
+  <script defer src="./weather.js?v=cma-live"></script>
+  <script type="module" src="./landmark.js?v=cma-live"></script>
+</head>
+<body>
+<header class="mast"><h1>石象路天气球</h1><span>南京 · 明孝陵</span></header>
+<main>
+  <section class="hero" aria-label="石象路水晶球">
+    <div class="viewport" id="viewport">
+      <img id="model-preview" src="./stone-globe-preview.png" alt="石象路水晶球的 Blender 渲染，球内是金黄银杏、石象和石灯" width="860" height="860">
+    </div>
+    <p class="model-help" id="model-help" role="status">正在载入 3D 模型</p>
+  </section>
+  <section class="controls" aria-label="水晶球控制">
+    <div class="weather-caption"><span id="scene-label">南京实况</span><p id="poem">等待此刻的天气落入球中。</p></div>
+    <div class="toolbar">
+      <div class="modes" role="group" aria-label="水晶球天气">
+        <button type="button" data-mode="live" aria-pressed="true">实况</button>
+        <button type="button" data-mode="clear" aria-pressed="false">晴</button>
+        <button type="button" data-mode="cloud" aria-pressed="false">云</button>
+        <button type="button" data-mode="rain" aria-pressed="false">雨</button>
+        <button type="button" data-mode="snow" aria-pressed="false">雪</button>
+      </div>
+      <div class="actions" role="group" aria-label="查看模型">
+        <button type="button" data-turn="-1" aria-label="向左转动景观" disabled>左转</button>
+        <button type="button" data-turn="1" aria-label="向右转动景观" disabled>右转</button>
+        <button type="button" id="zoom" aria-pressed="false" disabled>近看</button>
+        <button type="button" id="stamp" disabled>摇一摇</button>
+        <button type="button" id="motion" aria-pressed="false" disabled>暂停天气动画</button>
+      </div>
+    </div>
+    <div class="weather-adjust" id="weather-adjust" role="group" aria-label="调整模拟天气" hidden>
+      <label id="amount-control"><span id="amount-label">云量</span><input id="preview-amount" type="range"><output id="amount-value" for="preview-amount"></output></label>
+      <label><span>风速</span><input id="preview-wind" type="range" min="0" max="45" step="1"><output id="wind-value" for="preview-wind"></output></label>
+    </div>
+  </section>
+  <section class="readout" aria-label="南京天气原始数据">
+    <div><span>观测站</span><strong id="weather">—</strong></div>
+    <div><span>气温 · 光色</span><strong id="temp">—</strong></div>
+    <div><span>风速 · 流速</span><strong id="speed">—</strong></div>
+    <div><span>风向 · 流向</span><strong id="direction">—</strong></div>
+    <div><span>相对湿度 · 云雾</span><strong id="humidity">—</strong></div>
+    <div><span>降水量 · 雨幕</span><strong id="rain">—</strong></div>
+    <div><span>气压</span><strong id="pressure">—</strong></div>
+  </section>
+  <footer><span id="timestamp">等待观测时间 · 北京时间</span><span id="status" role="status">正在读取南京天气</span><button id="refresh" type="button">更新实况</button><a id="source" href="https://api.open-meteo.com/v1/forecast?latitude=32.06&amp;longitude=118.85&amp;current=temperature_2m,relative_humidity_2m,is_day,precipitation,rain,showers,snowfall,weather_code,cloud_cover,surface_pressure,wind_speed_10m,wind_direction_10m&amp;timezone=Asia%2FShanghai" target="_blank" rel="noopener">数据来源 · Open-Meteo</a></footer>
+</main>
+</body>
+</html>
