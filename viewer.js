@@ -40,7 +40,7 @@ export async function createViewer(viewport, onInspect, onHover = () => {}) {
   const renderer = new THREE.WebGLRenderer({antialias:true});
   try {
     const [asset,atlas] = await Promise.all([
-      new GLTFLoader().loadAsync('./window-desk-dream.glb'),
+      new GLTFLoader().loadAsync('./window-desk-dream.glb?v=252236d'),
       new THREE.TextureLoader().loadAsync('./season-garden.webp')
     ]);
     const scene = asset.scene;

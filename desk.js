@@ -215,7 +215,7 @@ async function enterRoom() {
   orbit.disabled = true;
   status.textContent = '正在载入 3D 房间…';
   try {
-    initializing ||= import('./viewer.js?v=48').then(({createViewer}) =>
+    initializing ||= import('./viewer.js?v=49').then(({createViewer}) =>
       createViewer(viewport,onInspect,onHover));
     viewer = await initializing;
     if (!show3D) return;
