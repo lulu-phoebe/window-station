@@ -48,7 +48,7 @@ function geometry(polygon) {
 }
 
 const destinations = {
-  weatherGlobe:'https://weather-imprint.junyans006.chatgpt.site/',
+  weatherGlobe:'weather-imprint/',
   cassette:'desk-tape.html?view=46',note:'desk-note.html',pencil:'desk-note.html',
   camera:'photo-room.html?view=40',photos:'photo-room.html?view=40#album',
   computer:'arcade.html?glow=36',keyboard:'spike-hop.html',letter:'dear-u/?window=36',
