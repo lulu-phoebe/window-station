@@ -22,6 +22,7 @@ const framing = 1672 / 941;
 const items = {
   mirror: ['桌面镜',null],
   chairPrint: ['庭园椅子旧照',null],
+  weatherGlobe: ['石象路天气球',null],
   cassette: ['磁带', [[14.3,57.5],[14.9,54],[20.4,54],[20.9,54.8],[20.3,58.1],[19.4,59],[14.3,59]]],
   drink: ['马克杯',null],
   camera: ['拍立得相机', [[30.1,49],[30.6,47.8],[36.5,47.6],[37.5,48.8],[38,59.5],[37.1,60.8],[30.5,61.2],[29.9,59.4]]],
@@ -47,6 +48,7 @@ function geometry(polygon) {
 }
 
 const destinations = {
+  weatherGlobe:'https://weather-imprint.junyans006.chatgpt.site/',
   cassette:'desk-tape.html?view=46',note:'desk-note.html',pencil:'desk-note.html',
   camera:'photo-room.html?view=40',photos:'photo-room.html?view=40#album',
   computer:'arcade.html?glow=36',keyboard:'spike-hop.html',letter:'dear-u/?window=36',
@@ -58,7 +60,7 @@ function enterItem(id) {
   if(!target)return false;
   status.textContent='正在打开'+items[id][0]+'…';
   document.dispatchEvent(new CustomEvent('station-story-visit',{detail:target}));
-  location.assign(new URL('./'+target,document.baseURI));
+  location.assign(new URL(target,document.baseURI));
   return true;
 }
 function showItem(id) {
@@ -167,6 +169,10 @@ function onHover(id) {
     status.textContent = '火漆信封 · 点击选信';
     return;
   }
+  if (viewerActive && id === 'weatherGlobe') {
+    status.textContent = '石象路天气球 · 点击进入实时天气作品';
+    return;
+  }
   if (viewerActive && id === 'chairPrint') {
     status.textContent = '庭园椅子旧照 · 点击走进庭园';
     return;
@@ -215,7 +221,7 @@ async function enterRoom() {
   orbit.disabled = true;
   status.textContent = '正在载入 3D 房间…';
   try {
-    initializing ||= import('./viewer.js?v=49').then(({createViewer}) =>
+    initializing ||= import('./viewer.js?v=50').then(({createViewer}) =>
       createViewer(viewport,onInspect,onHover));
     viewer = await initializing;
     if (!show3D) return;

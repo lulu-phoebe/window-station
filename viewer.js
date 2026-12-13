@@ -175,6 +175,15 @@ export async function createViewer(viewport, onInspect, onHover = () => {}) {
       entry.group.userData.item = id;
       groups.set(id,entry);
     }
+    // Load the extra desktop object without delaying the room's first frame.
+    new GLTFLoader().loadAsync('./weather-globe.glb?v=1').then(({scene: globe}) => {
+      const origin = new THREE.Vector3(-.91, 1.12, -.42);
+      globe.position.copy(origin);
+      globe.scale.setScalar(.102);
+      globe.userData.item = 'weatherGlobe';
+      scene.add(globe);
+      groups.set('weatherGlobe', {group: globe, origin, lift: 0});
+    }).catch(error => console.warn('Weather globe could not load.', error));
     const letter=groups.get('letter');
     if(letter){
       const origin=letter.origin.clone();
